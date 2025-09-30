@@ -1,0 +1,2 @@
+C:\Users\Yamamotto-dev\Desktop\adk yamamotto\WinFormsApp\bin\Publish\WinFormsApp.pdb
+C:\Users\Yamamotto-dev\Desktop\adk yamamotto\WinFormsApp\bin\Publish\WinFormsApp.exe

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>..\yamamoto.ico</ApplicationIcon>
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>true</Prefer32Bit>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AssemblyTitle>Yamamotto ADK</AssemblyTitle>
+    <AssemblyDescription>Yamamotto ADK - Aplicação de integração com fechaduras digitais</AssemblyDescription>
+    <AssemblyCompany>Yamamotto</AssemblyCompany>
+    <AssemblyProduct>Yamamotto ADK</AssemblyProduct>
+    <AssemblyCopyright>Copyright © Yamamotto 2025</AssemblyCopyright>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="..\yamamoto.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <Link>yamamoto.ico</Link>
+    </None>
+    <None Update="..\LockSDK.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>LockSDK.dll</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

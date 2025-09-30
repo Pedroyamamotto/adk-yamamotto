@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "PhjulPs59yg=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Yamamotto-dev\\Desktop\\adk yamamotto\\WinFormsApp\\WinFormsApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Yamamotto-dev\\.nuget\\packages\\microsoft.net.illink.tasks\\9.0.9\\microsoft.net.illink.tasks.9.0.9.nupkg.sha512",
+    "C:\\Users\\Yamamotto-dev\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x86\\9.0.9\\microsoft.netcore.app.runtime.win-x86.9.0.9.nupkg.sha512",
+    "C:\\Users\\Yamamotto-dev\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x86\\9.0.9\\microsoft.windowsdesktop.app.runtime.win-x86.9.0.9.nupkg.sha512",
+    "C:\\Users\\Yamamotto-dev\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x86\\9.0.9\\microsoft.aspnetcore.app.runtime.win-x86.9.0.9.nupkg.sha512"
+  ],
+  "logs": []
+}
