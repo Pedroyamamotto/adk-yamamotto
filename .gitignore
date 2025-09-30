@@ -1,0 +1,69 @@
+# Yamamotto ADK - .gitignore
+
+# Executáveis compilados (muito grandes para GitHub)
+*.exe
+*.dll
+*.pdb
+
+# Pastas de build e publicação
+bin/
+obj/
+Publish/
+Debug/
+Release/
+
+# Arquivos de configuração do Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.log
+
+# Arquivos de cache do .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Arquivos do NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Arquivos de teste e logs
+C:/Integracao/
+teste*.txt
+*test*.txt
+
+# Arquivos específicos do Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Arquivos do sistema
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Arquivos IDE
+.vscode/
+.idea/
+
+# Documentação gerada
+*.pdf
+*.zip
+*.rar
+
+# Manter apenas código fonte e documentação
+!*.cs
+!*.csproj
+!*.sln
+!*.md
+!*.bat
+!*.ico
+!*.h
