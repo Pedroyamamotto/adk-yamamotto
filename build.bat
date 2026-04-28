@@ -1,4 +1,5 @@
 @echo off
+setlocal EnableExtensions EnableDelayedExpansion
 echo ====================================
 echo  Yamamotto ADK - Build (x86 only)
 echo ====================================
@@ -11,33 +12,70 @@ taskkill /f /im WinFormsApp.exe >nul 2>&1
 timeout /t 1 >nul
 
 echo Limpando builds anteriores...
-if exist "bin\Publish" rmdir /s /q "bin\Publish" >nul 2>&1
+set "PUBLISH_DIR=C:\Integracao\YamamottoADK\Publish"
+if exist "%PUBLISH_DIR%" rmdir /s /q "%PUBLISH_DIR%" >nul 2>&1
 if exist "bin\Release" rmdir /s /q "bin\Release" >nul 2>&1
+if not exist "C:\Integracao\YamamottoADK" mkdir "C:\Integracao\YamamottoADK" >nul 2>&1
 
 echo.
+set "DOTNET_EXE=dotnet"
+where dotnet >nul 2>&1
+if %ERRORLEVEL% NEQ 0 (
+    if exist "%ProgramFiles%\dotnet\dotnet.exe" (
+        set "DOTNET_EXE=%ProgramFiles%\dotnet\dotnet.exe"
+        echo Usando .NET em: "!DOTNET_EXE!"
+    ) else (
+        echo [ERRO] .NET 9 SDK nao encontrado.
+        echo.
+        echo Instale com:
+        echo winget install -e --id Microsoft.DotNet.SDK.9
+        echo.
+        pause
+        exit /b 1
+    )
+)
+
 echo Publicando aplicacao (Self-contained, Single File, x86)...
-dotnet publish -c Release -o "bin\Publish"
+echo Destino: "%PUBLISH_DIR%"
+"!DOTNET_EXE!" publish -c Release -o "%PUBLISH_DIR%"
 
 if %ERRORLEVEL% EQU 0 (
     echo.
     echo Copiando arquivos necessarios...
-    copy "..\LockSDK.dll" "bin\Publish\" >nul
-    copy "..\yamamoto.ico" "bin\Publish\" >nul
+    if exist "..\LockSDK.dll" (
+        copy "..\LockSDK.dll" "%PUBLISH_DIR%\" >nul
+    ) else (
+        echo [AVISO] LockSDK.dll nao encontrada na raiz do projeto - build seguira em modo simulacao
+    )
+    if exist "..\yamamoto.ico" (
+        copy "..\yamamoto.ico" "%PUBLISH_DIR%\" >nul
+    )
+
+    echo Copiando CardWriterTester-Demo...
+    if exist "CardWriterTester-Demo" (
+        xcopy /E /I /Y "CardWriterTester-Demo" "%PUBLISH_DIR%\CardWriterTester-Demo\" >nul
+        echo CardWriterTester-Demo copiada do projeto.
+    ) else if exist "C:\Program Files (x86)\CardOps Agent\CardWriterTester-Demo" (
+        xcopy /E /I /Y "C:\Program Files (x86)\CardOps Agent\CardWriterTester-Demo" "%PUBLISH_DIR%\CardWriterTester-Demo\" >nul
+        echo CardWriterTester-Demo copiada do CardOps Agent instalado.
+    ) else (
+        echo [AVISO] CardWriterTester-Demo nao encontrada. Copie manualmente para: %PUBLISH_DIR%\CardWriterTester-Demo\
+    )
     
     echo.
     echo ====================================
     echo  Build concluido com sucesso!
     echo ====================================
     echo.
-    echo Pasta de distribuicao: WinFormsApp\bin\Publish\
+    echo Pasta de distribuicao: %PUBLISH_DIR%\
     echo.
     echo Arquivos gerados:
-    dir "bin\Publish\*.exe" /b 2>nul
-    echo LockSDK.dll
-    echo yamamoto.ico
+    dir "%PUBLISH_DIR%\*.exe" /b 2>nul
+    if exist "%PUBLISH_DIR%\LockSDK.dll" echo LockSDK.dll
+    if exist "%PUBLISH_DIR%\yamamoto.ico" echo yamamoto.ico
     echo.
     echo Tamanho do executavel:
-    for %%f in (bin\Publish\WinFormsApp.exe) do echo %%~zf bytes (~%%~zf:~0,-6% MB^)
+    for %%f in ("%PUBLISH_DIR%\WinFormsApp.exe") do echo %%~zf bytes (~%%~zf:~0,-6% MB^)
     echo.
     echo ====================================
     echo  Requisitos Windows 11

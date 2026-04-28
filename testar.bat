@@ -5,7 +5,11 @@ echo ====================================
 echo.
 
 echo [TESTE 1] Verificando arquivos necessarios...
-if exist "WinFormsApp\bin\Publish\WinFormsApp.exe" (
+set "APP_DIR=C:\Integracao\YamamottoADK\Publish"
+if not exist "%APP_DIR%\WinFormsApp.exe" set "APP_DIR=WinFormsApp\bin\Publish"
+echo Usando aplicacao em: %APP_DIR%\
+
+if exist "%APP_DIR%\WinFormsApp.exe" (
     echo [OK] WinFormsApp.exe encontrado
 ) else (
     echo [ERRO] WinFormsApp.exe NAO encontrado - execute build.bat primeiro
@@ -13,16 +17,18 @@ if exist "WinFormsApp\bin\Publish\WinFormsApp.exe" (
     exit /b
 )
 
-if exist "WinFormsApp\bin\Publish\LockSDK.dll" (
+set "SIMULATION_MODE=0"
+if exist "%APP_DIR%\LockSDK.dll" (
     echo [OK] LockSDK.dll encontrado
 ) else (
-    echo [ERRO] LockSDK.dll NAO encontrado
-    pause
-    exit /b
+    echo [AVISO] LockSDK.dll NAO encontrada
+    echo         Os testes seguirao em modo simulacao
+    set "SIMULATION_MODE=1"
 )
 
 echo.
 echo [TESTE 2] Limpando ambiente de teste...
+if not exist "C:\Integracao\Txts" mkdir "C:\Integracao\Txts" >nul 2>&1
 taskkill /f /im WinFormsApp.exe >nul 2>&1
 timeout /t 2 >nul
 
@@ -34,7 +40,7 @@ if exist "C:\Integracao\Txts\*.txt" (
 echo.
 echo [TESTE 3] Iniciando aplicacao...
 echo Aguarde 5 segundos para inicializacao completa...
-start "" "WinFormsApp\bin\Publish\WinFormsApp.exe"
+start "" "%APP_DIR%\WinFormsApp.exe"
 timeout /t 5 >nul
 
 echo.
@@ -93,7 +99,7 @@ echo [TESTE 10] Verificando pasta Historico...
 if exist "C:\Integracao\Txts\Historico" (
     echo [OK] Pasta Historico criada
     echo Arquivos no historico:
-    dir "C:\Integracao\Txts\Historico\*teste*" /b 2>nul || echo (nenhum arquivo de teste)
+    dir "C:\Integracao\Txts\Historico\*teste*" /b 2>nul || echo ^(nenhum arquivo de teste^)
 ) else (
     echo [AVISO] Pasta Historico nao criada
 )
@@ -127,7 +133,7 @@ if %ERRORLEVEL% EQU 0 (
 
 echo.
 echo Arquivos processados hoje:
-dir "C:\Integracao\Txts\Historico\*%date:~6,4%%date:~3,2%%date:~0,2%*" /b 2>nul || echo (nenhum arquivo processado hoje)
+dir "C:\Integracao\Txts\Historico\*%date:~6,4%%date:~3,2%%date:~0,2%*" /b 2>nul || echo ^(nenhum arquivo processado hoje^)
 
 echo.
 echo Para parar a aplicacao: taskkill /f /im WinFormsApp.exe

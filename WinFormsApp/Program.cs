@@ -1,6 +1,4 @@
-using System;
-using System.Threading;
-using System.Windows.Forms;
+using System.Text.Json;
 
 namespace WinFormsApp
 {
@@ -12,14 +10,13 @@ namespace WinFormsApp
         [STAThread]
         static void Main()
         {
-            // Verificar se já existe uma instância rodando
             bool createdNew;
             mutex = new Mutex(true, MUTEX_NAME, out createdNew);
 
             if (!createdNew)
             {
-                // Já existe uma instância rodando
-                MessageBox.Show("Yamamotto ADK já está sendo executado.\nVerifique o ícone na bandeja do sistema.", 
+                MessageBox.Show(
+                    "Yamamotto ADK já está sendo executado.\nVerifique o ícone na bandeja do sistema.",
                     "Yamamotto ADK", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -27,14 +24,35 @@ namespace WinFormsApp
             try
             {
                 ApplicationConfiguration.Initialize();
-                Application.Run(new MainForm());
+
+                string configPath = EnsureConfigFile();
+                var config = YamamottoTrayContext.LoadConfig(configPath);
+                var logger = new FileLogger(config.LogFile);
+                var context = new YamamottoTrayContext(config, logger, configPath);
+                Application.Run(context);
             }
             finally
             {
-                // Liberar o mutex quando a aplicação terminar
                 mutex?.ReleaseMutex();
                 mutex?.Dispose();
             }
+        }
+
+        private static string EnsureConfigFile()
+        {
+            // Usa o diretório do executável (funciona em single-file publish)
+            string exeDir = Path.GetDirectoryName(Environment.ProcessPath)
+                            ?? AppContext.BaseDirectory;
+            string path = Path.Combine(exeDir, "appsettings.json");
+
+            if (!File.Exists(path))
+            {
+                var defaults = new YamamottoConfig();
+                File.WriteAllText(path,
+                    JsonSerializer.Serialize(defaults, new JsonSerializerOptions { WriteIndented = true }));
+            }
+
+            return path;
         }
     }
 }

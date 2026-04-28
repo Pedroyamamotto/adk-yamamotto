@@ -5,13 +5,13 @@ Aplicação de integração com fechaduras digitais Yamamotto que monitora uma p
 ## 🎯 Funcionalidades
 
 - **Monitoramento automático**: Monitora a pasta `C:\Integracao\Txts` para novos arquivos .txt
-- **Processamento silencioso**: Executa comandos de check-in/out via SDK da Yamamotto
+- **Processamento silencioso**: Executa comandos de check-in/out via `CardWriterTester.exe` (mesmo padrão do original)
 - **Execução em segundo plano**: Roda na bandeja do sistema sem interferir no usuário
 - **Instância única**: Impede execução múltipla - apenas uma instância pode rodar por vez
 - **Inicialização automática**: Pode ser configurada para iniciar com o Windows
 - **Logs detalhados**: Mantém registro de todas as operações em `C:\Integracao\yamamotto.log`
 - **Histórico de arquivos**: Move arquivos processados para subpasta `Historico`
-- **Modo de simulação**: Funciona mesmo sem LockSDK.dll para testes
+- **Configuração por arquivo**: Usa `appsettings.json` para pasta monitorada, log e CardWriter
 
 ## 📋 Formato dos Arquivos TXT
 
@@ -44,10 +44,23 @@ Execute o script `build.bat` na pasta raiz do projeto:
 build.bat
 ```
 
-### 2. Instalação
-1. Copie os arquivos da pasta `WinFormsApp\bin\Publish\` para o local desejado
-2. Execute `WinFormsApp.exe`
-3. A aplicação aparecerá na bandeja do sistema com o ícone da Yamamotto
+### 2. Instalação (igual ao fluxo original)
+Execute o instalador da raiz do projeto:
+```bat
+INSTALAR.bat
+```
+
+O instalador faz automaticamente:
+- Copia a aplicação publicada para `C:\Program Files (x86)\Yamamotto ADK`
+- Cria atalho de auto-início em `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`
+- Cria atalho na área de trabalho
+- Prepara a pasta `C:\Integracao\Txts`
+- Inicia a aplicação em bandeja
+
+Para remover:
+```bat
+DESINSTALAR.bat
+```
 
 ### 3. Configuração
 - **Clique com botão direito** no ícone da bandeja
@@ -69,9 +82,8 @@ C:\Integracao\
 
 - **Abrir pasta TXT**: Abre a pasta `C:\Integracao\Txts` no Explorer
 - **Ver Log**: Abre o arquivo de log no Notepad
-- **Testar Cartão**: Executa teste de leitura de cartão
-- **Configurações**: 
-  - Iniciar com Windows: Liga/desliga inicialização automática
+- **Dashboard**: Abre painel com abas de Logs, Configuração e Teste
+- **Reiniciar Monitoramento**: Recarrega `appsettings.json` sem reinstalar
 - **Sair**: Finaliza a aplicação
 
 ## 📊 Logs e Monitoramento
@@ -88,13 +100,10 @@ Localização: `C:\Integracao\yamamotto.log`
 2025-09-29 14:30:22 - Arquivo movido para: C:\Integracao\Txts\Historico\20250929_143022_CHECKIN_OK_checkin_101.txt
 ```
 
-### Códigos de Resultado
-- **1**: Operação realizada com sucesso
-- **-1**: Nenhum cartão detectado
-- **-2**: Leitor não encontrado
-- **-3**: Cartão inválido
-- **-5**: Erro de leitura/escrita
-- **-12**: Erro de comunicação
+### Resultado das operações
+- O executável principal chama `CardWriterTester.exe` por subprocesso
+- O resultado e o `CardSnr` (quando existir) são gravados no log
+- Arquivos processados são movidos para `Historico` com sufixo `OK` ou `ERRO`
 
 ## 🛠️ Desenvolvimento
 
@@ -104,27 +113,30 @@ Localização: `C:\Integracao\yamamotto.log`
 - Visual Studio 2022 (opcional)
 
 ### Arquivos importantes
-- `MainForm.cs`: Interface principal e lógica de monitoramento
-- `LockSdk.cs`: Wrapper para funções da LockSDK.dll
-- `AutoStartManager.cs`: Gerenciamento de inicialização automática
-- `LockSDK.dll`: Biblioteca nativa da Yamamotto
-- `yamamoto.ico`: Ícone da aplicação
+- `Program.cs`: Inicialização em modo bandeja (ApplicationContext)
+- `YamamottoTrayContext.cs`: Menu de bandeja e ciclo de vida do monitor
+- `TxtFolderMonitor.cs`: Watcher da pasta TXT e execução dos comandos
+- `CardWriterProcessClient.cs`: Chamada do `CardWriterTester.exe`
+- `MainDashboardForm.cs`: Interface principal (Logs, Configuração e Teste)
+- `YamamottoConfig.cs`: Estrutura de configuração do `appsettings.json`
+- `build.bat`: Publish + cópia do `CardWriterTester-Demo`
+- `INSTALAR.bat`: Instalação completa em máquina de destino
 
 ### Compilação manual
 ```bash
 cd WinFormsApp
-dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true -o bin\Publish
+dotnet publish -c Release -o bin\Publish
 ```
 
 ## 🔍 Solução de Problemas
 
-### Erro de Arquitetura (0x8007000B)
-Este erro indica incompatibilidade entre a aplicação e a LockSDK.dll:
+### CardWriter não encontrado
+Se aparecer erro de executável ausente no log:
 
 **Solução:**
-1. **Teste primeiro**: Use `WinFormsApp.exe` (versão 32-bit)
-2. Se não funcionar, a DLL pode ser 64-bit - solicite versão correta ao fornecedor
-3. A aplicação agora mostra logs detalhados sobre arquitetura
+1. Verifique se existe `CardWriterTester-Demo\CardWriterTester.exe` na pasta instalada
+2. Ajuste o caminho em `appsettings.json` ou no Dashboard
+3. Rode novamente `build.bat` e `INSTALAR.bat`
 
 ### Aplicação não aparece na bandeja
 - Verifique se o arquivo `yamamoto.ico` está presente
@@ -135,11 +147,10 @@ Este erro indica incompatibilidade entre a aplicação e a LockSDK.dll:
 - Verifique o formato dos arquivos TXT
 - Consulte o arquivo de log para detalhes dos erros
 
-### SDK não funciona
-- Verifique se `LockSDK.dll` está na mesma pasta do executável
-- Teste a versão 32-bit (`WinFormsApp.exe`) primeiro
+### Gravação de cartão falha
+- Verifique se `CardWriterTester-Demo` foi copiado junto com a aplicação
 - Verifique se o leitor de cartões está conectado e funcionando
-- Execute um teste de cartão pelo menu da bandeja
+- Consulte as últimas linhas de `C:\Integracao\yamamotto.log`
 
 ### Não inicia com Windows
 - Execute a aplicação como administrador uma vez
@@ -149,21 +160,3 @@ Este erro indica incompatibilidade entre a aplicação e a LockSDK.dll:
 ## 📝 Licença
 
 Copyright © Yamamotto 2025. Todos os direitos reservados.
-- `Program.cs` - app entry
-- `MainForm.cs` / `MainForm.Designer.cs` - UI with Open/Close buttons
-- `LockSdk.cs` - P/Invoke wrappers (adjust signatures to match `LockSDK.h`)
-- `yamamoto.ico` - icon is linked from the parent folder
-- `LockSDK.dll` - expected to be present in parent folder; copied to output on build
-
-Build and run (Windows, PowerShell):
-
-```powershell
-cd "c:\Users\Yamamotto-dev\Desktop\adk yamamotto\WinFormsApp";
-dotnet build -c Debug;
-dotnet run -c Debug --project .;
-```
-
-Notes:
-- The P/Invoke signatures in `LockSdk.cs` are placeholders. Open `..\LockSDK.h` and update the signatures (return types, parameter types, calling convention) to match the real SDK.
-- If the native DLL depends on other runtimes, ensure those are available (VC++ redistributable, etc.).
-- The project targets `net6.0-windows`. You can change TargetFramework in the `.csproj` if you prefer a different SDK.
